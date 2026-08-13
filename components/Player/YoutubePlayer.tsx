@@ -1,0 +1,199 @@
+"use client"
+
+import { useEffect, useRef } from "react"
+import YouTube, { type YouTubeProps } from "react-youtube"
+
+import { usePlayerStore } from "@/stores/player-store"
+
+interface YouTubePlayerProps {
+  playlistId: string
+}
+
+export function YouTubePlayer({ playlistId }: YouTubePlayerProps) {
+  const playerRef = useRef<YT.Player | null>(null)
+
+  const volume = usePlayerStore((state) => state.volume)
+
+  const setCurrentTime = usePlayerStore((state) => state.setCurrentTime)
+
+  const setDuration = usePlayerStore((state) => state.setDuration)
+
+  const setCurrentTrack = usePlayerStore((state) => state.setCurrentTrack)
+
+  const setCurrentIndex = usePlayerStore((state) => state.setCurrentIndex)
+
+  const setPlaylistLength = usePlayerStore((state) => state.setPlaylistLength)
+
+  const setPlayerController = usePlayerStore(
+    (state) => state.setPlayerController
+  )
+
+  const setIsPlaying = usePlayerStore((state) => state.setIsPlaying)
+  /*
+   * Sync YouTube metadata → Zustand
+   */
+  const syncMetadata = (player: YT.Player) => {
+    const videoData = player.getVideoData()
+
+    if (!videoData.video_id) {
+      return
+    }
+
+    const playlist = player.getPlaylist() ?? []
+    const index = player.getPlaylistIndex()
+
+    setCurrentTrack({
+      id: videoData.video_id,
+      title: videoData.title,
+      thumbnail: `https://i.ytimg.com/vi/${videoData.video_id}/hqdefault.jpg`,
+    })
+
+    if (typeof index === "number" && index >= 0) {
+      setCurrentIndex(index)
+    }
+
+    setPlaylistLength(playlist.length)
+
+    const duration = player.getDuration()
+
+    if (duration > 0) {
+      setDuration(duration)
+    }
+  }
+
+  /*
+   * Register YouTube as the player controller.
+   */
+  const registerController = (player: YT.Player) => {
+    setPlayerController({
+      play: () => {
+        player.playVideo()
+      },
+
+      pause: () => {
+        player.pauseVideo()
+      },
+
+      next: () => {
+        player.nextVideo()
+      },
+
+      previous: () => {
+        player.previousVideo()
+      },
+
+      seekTo: (time: number) => {
+        player.seekTo(time, true)
+      },
+    })
+  }
+
+  /*
+   * Cleanup controller when YouTube player
+   * is removed.
+   */
+  useEffect(() => {
+    return () => {
+      setPlayerController(null)
+    }
+  }, [setPlayerController])
+
+  /*
+   * Volume synchronization.
+   */
+  useEffect(() => {
+    const player = playerRef.current
+
+    if (!player) return
+
+    player.setVolume(volume)
+  }, [volume])
+
+  /*
+   * Keep Zustand currentTime synchronized
+   * with YouTube.
+   */
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const player = playerRef.current
+
+      if (!player) return
+
+      const time = player.getCurrentTime()
+
+      if (Number.isFinite(time)) {
+        setCurrentTime(time)
+      }
+    }, 500)
+
+    return () => {
+      clearInterval(interval)
+    }
+  }, [setCurrentTime])
+
+  const options: YouTubeProps["opts"] = {
+    height: "1",
+    width: "1",
+
+    playerVars: {
+      autoplay: 0,
+      controls: 0,
+      disablekb: 1,
+      fs: 0,
+      modestbranding: 1,
+      playsinline: 1,
+      rel: 0,
+
+      listType: "playlist",
+      list: playlistId,
+    },
+  }
+
+  return (
+    <div className="pointer-events-none fixed right-0 bottom-0 z-[-1] h-px w-px overflow-hidden opacity-0">
+      <YouTube
+        opts={options}
+        onReady={(event) => {
+          const player = event.target
+
+          playerRef.current = player
+
+          player.setVolume(volume)
+
+          registerController(player)
+
+          syncMetadata(player)
+        }}
+        onStateChange={(event) => {
+          const player = event.target
+
+          switch (event.data) {
+            case 1:
+              // PLAYING
+              syncMetadata(player)
+              setIsPlaying(true)
+              break
+
+            case 2:
+              // PAUSED
+              setIsPlaying(false)
+              break
+
+            case 3:
+              // BUFFERING
+              break
+
+            case 0:
+              // ENDED
+              syncMetadata(player)
+              setIsPlaying(false)
+              break
+          }
+        }}
+        onError={(event) => {
+          console.error("❌ YouTube error:", event.data)
+        }}
+      />
+    </div>
+  )
+}
