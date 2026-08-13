@@ -9,8 +9,12 @@ interface YouTubePlayerProps {
   playlistId: string
 }
 
+type YouTubePlayerInstance = Parameters<
+  NonNullable<YouTubeProps["onReady"]>
+>[0]["target"]
+
 export function YouTubePlayer({ playlistId }: YouTubePlayerProps) {
-  const playerRef = useRef<YT.Player | null>(null)
+  const playerRef = useRef<YouTubePlayerInstance | null>(null)
 
   const volume = usePlayerStore((state) => state.volume)
 
@@ -32,7 +36,7 @@ export function YouTubePlayer({ playlistId }: YouTubePlayerProps) {
   /*
    * Sync YouTube metadata → Zustand
    */
-  const syncMetadata = (player: YT.Player) => {
+  const syncMetadata = (player: YouTubePlayerInstance) => {
     const videoData = player.getVideoData()
 
     if (!videoData.video_id) {
@@ -64,7 +68,7 @@ export function YouTubePlayer({ playlistId }: YouTubePlayerProps) {
   /*
    * Register YouTube as the player controller.
    */
-  const registerController = (player: YT.Player) => {
+  const registerController = (player: YouTubePlayerInstance) => {
     setPlayerController({
       play: () => {
         player.playVideo()
