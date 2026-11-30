@@ -1,11 +1,13 @@
-
 "use client"
 
-import { useState, type FormEvent } from "react"
+import { useState } from "react"
 import { Link2 } from "lucide-react"
 
 import type { Experience } from "@/config/experiences"
 import { extractPlaylistId } from "@/lib/youtube/extract-playlist-id"
+
+import { Input } from "@/components/ui/input"
+import { Button } from "@/components/ui/button"
 
 interface PlaylistInputProps {
   experience: Experience
@@ -21,7 +23,7 @@ export function PlaylistInput({
   const [value, setValue] = useState(activePlaylistId)
   const [error, setError] = useState("")
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
 
     const playlistId = extractPlaylistId(value)
@@ -45,10 +47,10 @@ export function PlaylistInput({
       </label>
 
       <div className="flex flex-col gap-2 sm:flex-row">
-        <div className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-white/10 bg-black/20 px-3 transition-colors focus-within:border-white/25">
-          <Link2 className="size-4 shrink-0 text-muted-foreground" />
+        <div className="relative min-w-0 flex-1">
+          <Link2 className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
 
-          <input
+          <Input
             id={`playlist-${experience.id}`}
             value={value}
             onChange={(event) => {
@@ -56,21 +58,25 @@ export function PlaylistInput({
               setError("")
             }}
             placeholder="Paste playlist URL or ID"
-            className="h-full min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground/50"
+            className="h-11 rounded-xl border-white/10 bg-black/20 pl-9 text-sm focus-visible:border-white/25 focus-visible:ring-0"
           />
         </div>
 
-        <button
+        <Button
           type="submit"
           disabled={!value.trim() || value.trim() === activePlaylistId}
-          className="h-11 shrink-0 rounded-xl px-5 text-sm font-medium text-black transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+          className="h-11 w-full shrink-0 rounded-xl text-sm font-medium text-black hover:opacity-90 disabled:opacity-40 sm:w-auto"
           style={{ backgroundColor: experience.color }}
         >
           Apply playlist
-        </button>
+        </Button>
       </div>
 
-      {error && <p className="text-xs text-red-400">{error}</p>}
+      {error && (
+        <p role="alert" className="text-xs text-red-400">
+          {error}
+        </p>
+      )}
     </form>
   )
 }

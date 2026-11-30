@@ -14,12 +14,12 @@ export function TrackTitle({ title }: TrackTitleProps) {
   const [isOverflowing, setIsOverflowing] = useState(false)
 
   useEffect(() => {
+    const container = containerRef.current
+    const text = textRef.current
+
+    if (!container || !text) return
+
     const checkOverflow = () => {
-      const container = containerRef.current
-      const text = textRef.current
-
-      if (!container || !text) return
-
       setIsOverflowing(text.scrollWidth > container.clientWidth)
     }
 
@@ -27,9 +27,8 @@ export function TrackTitle({ title }: TrackTitleProps) {
 
     const observer = new ResizeObserver(checkOverflow)
 
-    if (containerRef.current) {
-      observer.observe(containerRef.current)
-    }
+    observer.observe(container)
+    observer.observe(text)
 
     return () => observer.disconnect()
   }, [title])
@@ -37,18 +36,19 @@ export function TrackTitle({ title }: TrackTitleProps) {
   return (
     <div
       ref={containerRef}
-      className="relative mx-auto mt-4 w-full max-w-lg overflow-hidden"
+      className="relative mx-auto mt-3 w-full max-w-[calc(100vw-2rem)] overflow-hidden sm:mt-4 sm:max-w-lg"
     >
       <div
         ref={textRef}
         className={cn(
-          "w-max font-heading text-3xl leading-tight tracking-tight whitespace-nowrap text-foreground sm:text-4xl",
+          "w-max font-heading leading-tight font-medium tracking-tight whitespace-nowrap text-foreground",
+          "text-2xl sm:text-3xl md:text-4xl",
           isOverflowing && "animate-marquee"
         )}
       >
         {isOverflowing ? (
           <>
-            <span className="mr-16">{title}</span>
+            <span className="mr-6 sm:mr-8">{title}</span>
             <span aria-hidden="true">{title}</span>
           </>
         ) : (

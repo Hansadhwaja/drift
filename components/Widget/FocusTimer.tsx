@@ -49,7 +49,7 @@ export function FocusTimer({ color }: FocusTimerProps) {
   };
 
   return (
-    <div className="rounded-3xl border border-white/8 bg-white/[0.03] p-6 backdrop-blur-xl">
+    <div className="rounded-3xl border border-white/8 bg-white/3 p-6 backdrop-blur-xl">
       <div className="flex items-center justify-between">
         <div>
           <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">

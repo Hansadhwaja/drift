@@ -235,12 +235,32 @@
   animation-iteration-count: infinite;
 }
 
+/* Track title marquee */
 @keyframes marquee {
   from {
     transform: translateX(0);
   }
 
   to {
-    transform: translateX(calc(-50% - 2rem));
+    transform: translateX(calc(-50% - 1.5rem));
+  }
+}
+
+.animate-marquee {
+  animation: marquee 14s linear infinite;
+  will-change: transform;
+}
+
+@media (min-width: 640px) {
+  .animate-marquee {
+    animation-duration: 18s;
+  }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-drift-particle {
+    animation: none;
   }
 }

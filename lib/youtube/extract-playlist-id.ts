@@ -1,16 +1,16 @@
+
 export function extractPlaylistId(value: string): string | null {
   const input = value.trim()
 
   if (!input) return null
 
-  // Allow users to paste the playlist ID directly.
+  // Raw playlist ID
   if (/^[a-zA-Z0-9_-]+$/.test(input)) {
     return input
   }
 
   try {
     const url = new URL(input)
-
     const hostname = url.hostname.toLowerCase()
 
     const isYouTube =
