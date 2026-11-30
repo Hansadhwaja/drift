@@ -28,7 +28,7 @@ export const experiences: Experience[] = [
     icon: "📚",
     color: "#D9A85C",
     gradient: "from-[#D9A85C]/20 via-[#0B0D10] to-[#0B0D10]",
-    playlistId: "STUDY_PLAYLIST_ID",
+    playlistId: "RDwTZ5wbWCSsg",
   },
   {
     id: "chill",
@@ -48,7 +48,7 @@ export const experiences: Experience[] = [
     icon: "🚗",
     color: "#FF7A45",
     gradient: "from-[#FF7A45]/20 via-[#0B0D10] to-[#0B0D10]",
-    playlistId: "DRIVE_PLAYLIST_ID",
+    playlistId: "RDwTZ5wbWCSsg",
   },
   {
     id: "rain",
@@ -58,7 +58,7 @@ export const experiences: Experience[] = [
     icon: "🌧️",
     color: "#6FA3AC",
     gradient: "from-[#6FA3AC]/20 via-[#0B0D10] to-[#0B0D10]",
-    playlistId: "RAIN_PLAYLIST_ID",
+    playlistId: "RDwTZ5wbWCSsg",
   },
   {
     id: "night",
@@ -68,6 +68,6 @@ export const experiences: Experience[] = [
     icon: "🌙",
     color: "#8E9BE8",
     gradient: "from-[#8E9BE8]/20 via-[#0B0D10] to-[#0B0D10]",
-    playlistId: "NIGHT_PLAYLIST_ID",
+    playlistId: "RDwTZ5wbWCSsg",
   },
 ]

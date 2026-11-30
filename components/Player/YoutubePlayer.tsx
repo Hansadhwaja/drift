@@ -15,6 +15,7 @@ type YouTubePlayerInstance = Parameters<
 
 export function YouTubePlayer({ playlistId }: YouTubePlayerProps) {
   const playerRef = useRef<YouTubePlayerInstance | null>(null)
+  const loadedPlaylistIdRef = useRef<string | null>(null)
 
   const volume = usePlayerStore((state) => state.volume)
 
@@ -92,6 +93,36 @@ export function YouTubePlayer({ playlistId }: YouTubePlayerProps) {
     })
   }
 
+  useEffect(() => {
+    const player = playerRef.current
+
+    if (!player || loadedPlaylistIdRef.current === playlistId) {
+      return
+    }
+
+    loadedPlaylistIdRef.current = playlistId
+
+    player.loadPlaylist({
+      list: playlistId,
+      listType: "playlist",
+    })
+
+    setIsPlaying(false)
+    setCurrentTime(0)
+    setDuration(0)
+    setCurrentTrack(null)
+    setCurrentIndex(0)
+    setPlaylistLength(0)
+  }, [
+    playlistId,
+    setIsPlaying,
+    setCurrentTime,
+    setDuration,
+    setCurrentTrack,
+    setCurrentIndex,
+    setPlaylistLength,
+  ])
+
   /*
    * Cleanup controller when YouTube player
    * is removed.
@@ -161,6 +192,7 @@ export function YouTubePlayer({ playlistId }: YouTubePlayerProps) {
           const player = event.target
 
           playerRef.current = player
+          loadedPlaylistIdRef.current = playlistId
 
           player.setVolume(volume)
 

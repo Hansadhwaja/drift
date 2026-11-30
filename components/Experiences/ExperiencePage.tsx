@@ -9,6 +9,7 @@ import { ExperienceAtmosphere } from "./ExperienceAtmosphere"
 import { ExperienceHeader } from "./ExperienceHeader"
 import { FocusTimer } from "../Widget/FocusTimer"
 import { Player } from "../Player/Player"
+import { PlaylistSettings } from "../Player/PlaylistSettings"
 
 interface ExperiencePageProps {
   experience: Experience
@@ -53,6 +54,7 @@ export function ExperiencePage({ experience }: ExperiencePageProps) {
           </div>
         </div>
       </div>
+      <PlaylistSettings experience={experience} />
     </main>
   )
 }

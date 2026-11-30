@@ -18,9 +18,14 @@ export type PlayerState = {
   volume: number
   controller: PlayerController | null
 
-  setPlayerController: (controller: PlayerController | null) => void
+  // Custom playlist preferences
+  customPlaylistIds: Record<string, string>
 
+  setPlayerController: (controller: PlayerController | null) => void
   setExperience: (experienceId: string) => void
+
+  setCustomPlaylist: (experienceId: string, playlistId: string) => void
+  resetCustomPlaylist: (experienceId: string) => void
 
   setCurrentTrack: (track: PlayerTrack | null) => void
   setCurrentIndex: (index: number) => void

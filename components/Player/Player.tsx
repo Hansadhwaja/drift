@@ -7,10 +7,13 @@ import type { Experience } from "@/config/experiences"
 import { usePlayerStore } from "@/stores/player-store"
 import { cn } from "@/lib/utils"
 
+import { Button } from "@/components/ui/button"
+
 import { ProgressBar } from "./ProgressBar"
 import { VolumeControl } from "./VolumeControl"
 import { YouTubePlayer } from "./YoutubePlayer"
 import { TrackTitle } from "./TrackTitle"
+import { PlaylistSettings } from "./PlaylistSettings"
 
 interface PlayerProps {
   experience: Experience
@@ -18,27 +21,27 @@ interface PlayerProps {
 
 export function Player({ experience }: PlayerProps) {
   const currentTrack = usePlayerStore((state) => state.currentTrack)
-
   const isPlaying = usePlayerStore((state) => state.isPlaying)
 
   const togglePlay = usePlayerStore((state) => state.togglePlay)
-
   const previous = usePlayerStore((state) => state.previous)
-
   const next = usePlayerStore((state) => state.next)
 
+  const customPlaylistId = usePlayerStore(
+    (state) => state.customPlaylistIds[experience.id]
+  )
+
+  const activePlaylistId = customPlaylistId ?? experience.playlistId
+
   return (
-    <div className="w-full max-w-xl">
-      {/* Invisible YouTube source */}
-      <YouTubePlayer playlistId={experience.playlistId} />
+    <div className="relative mx-auto w-full max-w-xl">
+      <YouTubePlayer playlistId={activePlaylistId} />
 
       {/* Track information */}
       <div className="text-center">
         <p
           className="text-[10px] font-medium tracking-[0.35em] uppercase"
-          style={{
-            color: experience.color,
-          }}
+          style={{ color: experience.color }}
         >
           {experience.name} FM
         </p>
@@ -66,17 +69,13 @@ export function Player({ experience }: PlayerProps) {
               alt={currentTrack.title}
               fill
               sizes="80px"
-              className="object-fill"
+              className="object-cover"
             />
           ) : (
             <div
               className="flex size-full items-center justify-center"
               style={{
-                background: `linear-gradient(
-                  135deg,
-                  ${experience.color}40,
-                  transparent
-                )`,
+                background: `linear-gradient(135deg, ${experience.color}40, transparent)`,
               }}
             >
               <span className="text-xl opacity-50">{experience.icon}</span>
@@ -102,60 +101,43 @@ export function Player({ experience }: PlayerProps) {
 
       {/* Main controls */}
       <div className="mt-8 flex items-center justify-center gap-7">
-        {/* Previous */}
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon"
           onClick={previous}
           aria-label="Previous track"
-          className={cn(
-            "flex size-10 items-center justify-center",
-            "rounded-full text-muted-foreground",
-            "transition-all",
-            "hover:bg-muted hover:text-foreground",
-            "active:scale-95"
-          )}
+          className="size-10 rounded-full text-muted-foreground hover:bg-muted hover:text-foreground active:scale-95"
         >
           <SkipBack className="size-4" />
-        </button>
+        </Button>
 
-        {/* Play / Pause */}
-        <button
+        <Button
           type="button"
+          variant="default"
+          size="icon"
           onClick={togglePlay}
           aria-label={isPlaying ? "Pause" : "Play"}
-          className={cn(
-            "flex size-14 items-center justify-center",
-            "rounded-full text-background shadow-lg",
-            "transition-all",
-            "hover:scale-105",
-            "active:scale-95"
-          )}
-          style={{
-            backgroundColor: experience.color,
-          }}
+          className="size-14 rounded-full text-background shadow-lg transition-transform hover:scale-105 active:scale-95"
+          style={{ backgroundColor: experience.color }}
         >
           {isPlaying ? (
             <Pause className="size-5 fill-current" />
           ) : (
             <Play className="ml-0.5 size-5 fill-current" />
           )}
-        </button>
+        </Button>
 
-        {/* Next */}
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon"
           onClick={next}
           aria-label="Next track"
-          className={cn(
-            "flex size-10 items-center justify-center",
-            "rounded-full text-muted-foreground",
-            "transition-all",
-            "hover:bg-muted hover:text-foreground",
-            "active:scale-95"
-          )}
+          className="size-10 rounded-full text-muted-foreground hover:bg-muted hover:text-foreground active:scale-95"
         >
           <SkipForward className="size-4" />
-        </button>
+        </Button>
       </div>
 
       {/* Secondary controls */}
@@ -166,26 +148,10 @@ export function Player({ experience }: PlayerProps) {
         )}
       >
         <VolumeControl />
-
-        <button
-          type="button"
-          aria-label="Save track"
-          className={cn(
-            "group flex items-center gap-2",
-            "text-xs text-muted-foreground",
-            "transition-colors hover:text-foreground"
-          )}
-        >
-          <Heart
-            className={cn(
-              "size-4 transition-transform",
-              "group-hover:scale-110"
-            )}
-          />
-
-          <span>Save</span>
-        </button>
       </div>
+
+      {/* Playlist customization */}
+ 
     </div>
   )
 }

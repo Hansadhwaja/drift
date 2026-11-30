@@ -1,38 +1,22 @@
 "use client"
 
-import { useEffect, useState } from "react"
-
 import type { Experience } from "@/config/experiences"
 
 interface ExperienceAtmosphereProps {
   experience: Experience
 }
 
+const particles = Array.from({ length: 18 }, (_, index) => ({
+  left: (index * 37) % 100,
+  top: (index * 61) % 100,
+  size: 2 + ((index * 3) % 4),
+  delay: (index * 0.7) % 5,
+  duration: 5 + ((index * 2) % 5),
+}))
+
 export function ExperienceAtmosphere({
   experience,
 }: ExperienceAtmosphereProps) {
-  const [particles, setParticles] = useState<
-    Array<{
-      left: number
-      top: number
-      size: number
-      delay: number
-      duration: number
-    }>
-  >([])
-
-  useEffect(() => {
-    setParticles(
-      Array.from({ length: 18 }, (_, index) => ({
-        left: (index * 37) % 100,
-        top: (index * 61) % 100,
-        size: 2 + ((index * 3) % 4),
-        delay: (index * 0.7) % 5,
-        duration: 5 + ((index * 2) % 5),
-      }))
-    )
-  }, [])
-
   return (
     <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
       {/* Base gradient */}
@@ -53,17 +37,13 @@ export function ExperienceAtmosphere({
       {/* Large ambient glow */}
       <div
         className="absolute top-1/2 left-1/2 size-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-[0.08] blur-[150px]"
-        style={{
-          backgroundColor: experience.color,
-        }}
+        style={{ backgroundColor: experience.color }}
       />
 
       {/* Moving glow */}
       <div
         className="absolute top-20 -left-40 size-[350px] animate-pulse rounded-full opacity-[0.06] blur-[120px]"
-        style={{
-          backgroundColor: experience.color,
-        }}
+        style={{ backgroundColor: experience.color }}
       />
 
       {/* Particles */}
