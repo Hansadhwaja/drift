@@ -1,2 +1,0 @@
-
-      hostname === "youtu.be"
