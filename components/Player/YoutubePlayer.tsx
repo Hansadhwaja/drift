@@ -13,6 +13,10 @@ type YouTubePlayerInstance = Parameters<
   NonNullable<YouTubeProps["onReady"]>
 >[0]["target"]
 
+function getRandomIndex(max = 20) {
+  return Math.floor(Math.random() * max)
+}
+
 export function YouTubePlayer({ playlistId }: YouTubePlayerProps) {
   const playerRef = useRef<YouTubePlayerInstance | null>(null)
   const loadedPlaylistIdRef = useRef<string | null>(null)
@@ -20,31 +24,27 @@ export function YouTubePlayer({ playlistId }: YouTubePlayerProps) {
   const volume = usePlayerStore((state) => state.volume)
 
   const setCurrentTime = usePlayerStore((state) => state.setCurrentTime)
-
   const setDuration = usePlayerStore((state) => state.setDuration)
-
   const setCurrentTrack = usePlayerStore((state) => state.setCurrentTrack)
-
   const setCurrentIndex = usePlayerStore((state) => state.setCurrentIndex)
-
   const setPlaylistLength = usePlayerStore((state) => state.setPlaylistLength)
-
   const setPlayerController = usePlayerStore(
     (state) => state.setPlayerController
   )
-
   const setIsPlaying = usePlayerStore((state) => state.setIsPlaying)
+
   /*
-   * Sync YouTube metadata → Zustand
+   * Sync YouTube metadata → Zustand.
    */
   const syncMetadata = (player: YouTubePlayerInstance) => {
+    const playlist = player.getPlaylist() ?? []
+
+    if (!playlist.length) return
+
     const videoData = player.getVideoData()
 
-    if (!videoData.video_id) {
-      return
-    }
+    if (!videoData.video_id) return
 
-    const playlist = player.getPlaylist() ?? []
     const index = player.getPlaylistIndex()
 
     setCurrentTrack({
@@ -67,32 +67,32 @@ export function YouTubePlayer({ playlistId }: YouTubePlayerProps) {
   }
 
   /*
+   * Load playlist with a random starting index.
+   */
+  const loadRandomPlaylist = (player: YouTubePlayerInstance, id: string) => {
+    player.loadPlaylist({
+      list: id,
+      listType: "playlist",
+      index: getRandomIndex(),
+    })
+  }
+
+  /*
    * Register YouTube as the player controller.
    */
   const registerController = (player: YouTubePlayerInstance) => {
     setPlayerController({
-      play: () => {
-        player.playVideo()
-      },
-
-      pause: () => {
-        player.pauseVideo()
-      },
-
-      next: () => {
-        player.nextVideo()
-      },
-
-      previous: () => {
-        player.previousVideo()
-      },
-
-      seekTo: (time: number) => {
-        player.seekTo(time, true)
-      },
+      play: () => player.playVideo(),
+      pause: () => player.pauseVideo(),
+      next: () => player.nextVideo(),
+      previous: () => player.previousVideo(),
+      seekTo: (time: number) => player.seekTo(time, true),
     })
   }
 
+  /*
+   * Load playlist when its ID changes.
+   */
   useEffect(() => {
     const player = playerRef.current
 
@@ -102,10 +102,7 @@ export function YouTubePlayer({ playlistId }: YouTubePlayerProps) {
 
     loadedPlaylistIdRef.current = playlistId
 
-    player.loadPlaylist({
-      list: playlistId,
-      listType: "playlist",
-    })
+    loadRandomPlaylist(player, playlistId)
 
     setIsPlaying(false)
     setCurrentTime(0)
@@ -145,8 +142,7 @@ export function YouTubePlayer({ playlistId }: YouTubePlayerProps) {
   }, [volume])
 
   /*
-   * Keep Zustand currentTime synchronized
-   * with YouTube.
+   * Keep currentTime synchronized with YouTube.
    */
   useEffect(() => {
     const interval = setInterval(() => {
@@ -161,15 +157,12 @@ export function YouTubePlayer({ playlistId }: YouTubePlayerProps) {
       }
     }, 500)
 
-    return () => {
-      clearInterval(interval)
-    }
+    return () => clearInterval(interval)
   }, [setCurrentTime])
 
   const options: YouTubeProps["opts"] = {
     height: "1",
     width: "1",
-
     playerVars: {
       autoplay: 0,
       controls: 0,
@@ -178,7 +171,6 @@ export function YouTubePlayer({ playlistId }: YouTubePlayerProps) {
       modestbranding: 1,
       playsinline: 1,
       rel: 0,
-
       listType: "playlist",
       list: playlistId,
     },
@@ -197,8 +189,7 @@ export function YouTubePlayer({ playlistId }: YouTubePlayerProps) {
           player.setVolume(volume)
 
           registerController(player)
-
-          syncMetadata(player)
+          loadRandomPlaylist(player, playlistId)
         }}
         onStateChange={(event) => {
           const player = event.target
@@ -227,7 +218,7 @@ export function YouTubePlayer({ playlistId }: YouTubePlayerProps) {
           }
         }}
         onError={(event) => {
-          console.error("❌ YouTube error:", event.data)
+          console.error("YouTube error:", event.data)
         }}
       />
     </div>
